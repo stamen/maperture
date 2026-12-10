@@ -5,6 +5,7 @@
 - Add branch name to screenshots if looking at branch pattern
 - Add precompile option
 - Allow precompile checkbox options to be grouped under a `section` heading
+- Allow precompile options to be shown as a dropdown with a shared `dropdown` label
 
 ## 0.17.0
 

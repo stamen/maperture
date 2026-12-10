@@ -25,20 +25,37 @@
     : null;
 
   // Checkbox values can set an optional `section` to be listed under their own
-  // heading. Values without one stay under "Compile options".
+  // heading. Values without one stay under "Compile options". Values that share
+  // a `dropdown` label are shown as one dropdown instead of checkboxes, so only
+  // one of them can be selected at a time.
   $: precompileSections = (precompileOptions?.values ?? []).reduce(
     (sections, value, index) => {
       const label = value?.section ?? 'Compile options';
       let section = sections.find(s => s.label === label);
       if (!section) {
-        section = { label, values: [] };
+        section = { label, items: [] };
         sections.push(section);
       }
-      section.values.push({ value, index });
+      if (value?.dropdown) {
+        let dropdown = section.items.find(
+          item => item.dropdown === value.dropdown
+        );
+        if (!dropdown) {
+          dropdown = { dropdown: value.dropdown, values: [], index };
+          section.items.push(dropdown);
+        }
+        dropdown.values.push(value);
+      } else {
+        section.items.push({ value, index });
+      }
       return sections;
     },
     []
   );
+
+  // The selected value of a dropdown, or '' when none of its values is active
+  const getDropdownValue = (values, active = []) =>
+    active.filter(v => values.some(d => d.value === v)).pop() ?? '';
 
   let landmark3Dtoggle = dropdownValue?.landmarks3D ?? false;
 
@@ -226,6 +243,15 @@
     handleMapStyleUpdate(selected);
   };
 
+  const onChangeDropdown = (values, value) => {
+    let active = (selected?.selectedPrecompileOption ?? []).filter(
+      v => !values.some(d => d.value === v)
+    );
+    if (value) active = active.concat([value]);
+    selected = { ...selected, selectedPrecompileOption: active };
+    handleMapStyleUpdate(selected);
+  };
+
   const onUpdateLandmarks = () => {
     landmark3Dtoggle = !landmark3Dtoggle;
     selected = { ...selected, landmarks3D: landmark3Dtoggle };
@@ -283,19 +309,45 @@
           {#each precompileSections as section}
             <div class="checkbox-options">
               <div class="checkbox-label">{section.label}:</div>
-              {#each section.values as { value, index: i }}
-                <div class="checkbox-row">
-                  <input
-                    type="checkbox"
-                    id={`${mapIdIndex}-${i}`}
-                    checked={selected?.selectedPrecompileOption &&
-                      selected.selectedPrecompileOption.includes(value.value)}
-                    on:click={() => onChangeCompileOption(value.value)}
-                  />
-                  <label for={`${mapIdIndex}-${i}`}
-                    >{value?.label ?? value.value}</label
-                  >
-                </div>
+              {#each section.items as item}
+                {#if item.dropdown}
+                  <div class="dropdown-row">
+                    <label for={`${mapIdIndex}-${item.index}`}
+                      >{item.dropdown}</label
+                    >
+                    <select
+                      id={`${mapIdIndex}-${item.index}`}
+                      value={getDropdownValue(
+                        item.values,
+                        selected?.selectedPrecompileOption
+                      )}
+                      on:change={e =>
+                        onChangeDropdown(item.values, e.target.value)}
+                    >
+                      <option value="">default</option>
+                      {#each item.values as value}
+                        <option value={value.value}
+                          >{value?.label ?? value.value}</option
+                        >
+                      {/each}
+                    </select>
+                  </div>
+                {:else}
+                  <div class="checkbox-row">
+                    <input
+                      type="checkbox"
+                      id={`${mapIdIndex}-${item.index}`}
+                      checked={selected?.selectedPrecompileOption &&
+                        selected.selectedPrecompileOption.includes(
+                          item.value.value
+                        )}
+                      on:click={() => onChangeCompileOption(item.value.value)}
+                    />
+                    <label for={`${mapIdIndex}-${item.index}`}
+                      >{item.value?.label ?? item.value.value}</label
+                    >
+                  </div>
+                {/if}
               {/each}
             </div>
           {/each}
@@ -350,6 +402,21 @@
 
   .checkbox-label {
     font-weight: bold;
+  }
+
+  .dropdown-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dropdown-row label {
+    white-space: nowrap;
+  }
+
+  .dropdown-row select {
+    flex-grow: 1;
+    min-width: 0px;
   }
 
   .map-style-input {
