@@ -6,6 +6,7 @@
 - Add precompile option
 - Allow precompile checkbox options to be grouped under a `section` heading
 - Allow precompile options to be shown as a dropdown with a shared `dropdown` label
+- Allow a precompile dropdown to rename its "default" entry with `dropdownNoneLabel`
 
 ## 0.17.0
 

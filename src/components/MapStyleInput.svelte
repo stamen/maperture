@@ -44,6 +44,9 @@
           dropdown = { dropdown: value.dropdown, values: [], index };
           section.items.push(dropdown);
         }
+        // Any option can rename the entry that selects none of them
+        if (value.dropdownNoneLabel)
+          dropdown.noneLabel = value.dropdownNoneLabel;
         dropdown.values.push(value);
       } else {
         section.items.push({ value, index });
@@ -324,7 +327,7 @@
                       on:change={e =>
                         onChangeDropdown(item.values, e.target.value)}
                     >
-                      <option value="">default</option>
+                      <option value="">{item.noneLabel ?? 'default'}</option>
                       {#each item.values as value}
                         <option value={value.value}
                           >{value?.label ?? value.value}</option
