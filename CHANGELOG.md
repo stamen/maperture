@@ -8,6 +8,7 @@
 - Allow precompile options to be shown as a dropdown with a shared `dropdown` label
 - Allow a precompile dropdown to rename its "default" entry with `dropdownNoneLabel`
 - Allow a precompile option to be shown only for some styles with `showIf`
+- Allow a precompile dropdown to move its "default" entry with `dropdownNoneIndex`
 
 ## 0.17.0
 

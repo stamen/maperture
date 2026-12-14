@@ -73,6 +73,9 @@
         // Any option can rename the entry that selects none of them
         if (value.dropdownNoneLabel)
           dropdown.noneLabel = value.dropdownNoneLabel;
+        // ...or move it, e.g. into the middle of a high-to-low list
+        if (value.dropdownNoneIndex !== undefined)
+          dropdown.noneIndex = value.dropdownNoneIndex;
         dropdown.values.push(value);
       } else {
         section.items.push({ value, index });
@@ -353,12 +356,18 @@
                       on:change={e =>
                         onChangeDropdown(item.values, e.target.value)}
                     >
-                      <option value="">{item.noneLabel ?? 'default'}</option>
-                      {#each item.values as value}
+                      {#each item.values as value, i}
+                        {#if i === (item.noneIndex ?? 0)}
+                          <option value="">{item.noneLabel ?? 'default'}</option
+                          >
+                        {/if}
                         <option value={value.value}
                           >{value?.label ?? value.value}</option
                         >
                       {/each}
+                      {#if (item.noneIndex ?? 0) >= item.values.length}
+                        <option value="">{item.noneLabel ?? 'default'}</option>
+                      {/if}
                     </select>
                   </div>
                 {:else}
