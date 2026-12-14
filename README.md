@@ -41,7 +41,7 @@ Here, you can customize the following options:
     - `options`: Nested config for available options to pass to your compile script.
       - `type`: UI to show in the Maperture interface for option values. Currently only `checkbox` is supported.
       - `default`: The default option to pass to the compiler on initial render.
-      - `values`: An array of objects containing the `value` and `label` for individual options. An option can also set a `section` to list it under its own heading instead of under "Compile options". Options that share a `dropdown` label are shown together as one dropdown (with a "default" entry that selects none of them), so at most one of them is selected at a time. Set `dropdownNoneLabel` on an option to rename that "default" entry, e.g. to "off".
+      - `values`: An array of objects containing the `value` and `label` for individual options. An option can also set a `section` to list it under its own heading instead of under "Compile options". Options that share a `dropdown` label are shown together as one dropdown (with a "default" entry that selects none of them), so at most one of them is selected at a time. Set `dropdownNoneLabel` on an option to rename that "default" entry, e.g. to "off". An option can also set `showIf`, a function that takes the loaded (uncompiled) style and returns whether to show the option, e.g. to show an option only for styles that support it.
 - `branchPatterns`: An array of objects that specify how to build a URL to fetch a style living on a branch with the following keys:
   - `pattern`: a tokenized url pattern using `{branch}` and `{style}` tokens
   - `styles`: an array specifying specific styles you can view on the specified branch

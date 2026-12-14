@@ -28,8 +28,34 @@
   // heading. Values without one stay under "Compile options". Values that share
   // a `dropdown` label are shown as one dropdown instead of checkboxes, so only
   // one of them can be selected at a time.
+  // Values can set `showIf(style)` to be shown only for styles it accepts,
+  // e.g. only for styles that declare the variable the value sets. The style
+  // is fetched from the active URL; until it loads, those values are hidden.
+  let showIfStyle = null;
+  let showIfUrl = null;
+  const loadShowIfStyle = async url => {
+    showIfUrl = url;
+    showIfStyle = null;
+    try {
+      const style = await fetchUrl(url);
+      if (showIfUrl === url) showIfStyle = style;
+    } catch (err) {
+      // Leave conditional values hidden
+    }
+  };
+  $: if (
+    activeUrl &&
+    activeUrl !== showIfUrl &&
+    precompileOptions?.values?.some(v => v?.showIf)
+  ) {
+    loadShowIfStyle(activeUrl);
+  }
+  const isShown = (value, style) =>
+    !value?.showIf || (!!style && value.showIf(style));
+
   $: precompileSections = (precompileOptions?.values ?? []).reduce(
     (sections, value, index) => {
+      if (!isShown(value, showIfStyle)) return sections;
       const label = value?.section ?? 'Compile options';
       let section = sections.find(s => s.label === label);
       if (!section) {
