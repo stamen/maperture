@@ -1,5 +1,7 @@
 # Maperture: Stamen's map compare tool
 
+> **Experimental branch.** This branch adds precompile dropdowns, sections and per-style options (`dropdown`, `dropdownNoneLabel`, `dropdownNoneIndex`, `showIf`) for a client project requirement. It is kept here so the work isn't lost; there is no plan to merge it.
+
 ![Maperture Science](silly_maperture_logo.png?raw=true)
 
 A web application for comparing webmap styles.
